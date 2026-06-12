@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SITP – Sistem Informasi Tarif Pelayaran</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --navy:    #0A1628;
+    --ocean:   #0D3B66;
+    --wave:    #1B7ABF;
+    --sky:     #5BB8F5;
+    --foam:    #E8F4FD;
+    --gold:    #F4A820;
+    --sand:    #FEF7EC;
+    --white:   #FFFFFF;
+    --muted:   #6B7A8F;
+    --border:  #D6E6F2;
+    --success: #1A9E6C;
+    --danger:  #D94F4F;
+    --warning: #E8990A;
+    --text:    #1A2B3C;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { font-size:16px; scroll-behavior:smooth; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--foam);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── SCREENS ────────────────────────────────── */
+  .screen { display:none; min-height:100vh; }
+  .screen.active { display:flex; flex-direction:column; }
+
+  /* ── LOGIN ──────────────────────────────────── */
+  #screen-login {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--ocean) 60%, var(--wave) 100%);
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  #screen-login::before {
+    content:'';
+    position:absolute; inset:0;
+    background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M50 50c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10c0 5.523-4.477 10-10 10s-10-4.477-10-10 4.477-10 10-10zM10 10c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10c0 5.523-4.477 10-10 10S0 25.523 0 20s4.477-10 10-10z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .login-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 48px 44px;
+    width: 100%; max-width: 440px;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.3);
+    position: relative; z-index:1;
+  }
+  .login-brand {
+    display:flex; align-items:center; gap:12px; margin-bottom:8px;
+  }
+  .login-brand .icon {
+    width:48px; height:48px; background: linear-gradient(135deg, var(--wave), var(--sky));
+    border-radius:12px; display:flex; align-items:center; justify-content:center;
+    font-size:24px;
+  }
+  .login-brand .name { font-size:22px; font-weight:800; color:var(--navy); }
+  .login-brand .sub  { font-size:11px; font-weight:600; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; }
+  .login-title { font-size:15px; color:var(--muted); margin-bottom:32px; margin-top:4px; }
+
+  .form-group { margin-bottom:20px; }
+  .form-group label { display:block; font-size:13px; font-weight:600; color:var(--navy); margin-bottom:7px; }
+  .form-group input, .form-group select {
+    width:100%; padding:12px 16px; border:2px solid var(--border);
+    border-radius:10px; font-size:14px; font-family:inherit;
+    transition:.2s; background:var(--white); color:var(--text);
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline:none; border-color:var(--wave); box-shadow:0 0 0 3px rgba(27,122,191,.12);
+  }
+
+  .role-tabs {
+    display:flex; gap:8px; margin-bottom:24px;
+  }
+  .role-tab {
+    flex:1; padding:10px 8px; border:2px solid var(--border); border-radius:10px;
+    background:var(--white); cursor:pointer; font-size:12px; font-weight:600;
+    color:var(--muted); transition:.2s; text-align:center;
+  }
+  .role-tab.active { border-color:var(--wave); color:var(--wave); background:var(--foam); }
+  .role-tab:hover:not(.active) { border-color: var(--sky); }
+
+  .btn-primary {
+    width:100%; padding:14px; background:linear-gradient(135deg,var(--wave),var(--sky));
+    color:white; border:none; border-radius:10px; font-size:15px; font-weight:700;
+    cursor:pointer; transition:.2s; font-family:inherit; letter-spacing:.02em;
+  }
+  .btn-primary:hover { transform:translateY(-1px); box-shadow:0 8px 24px rgba(27,122,191,.4); }
+  .btn-primary:active { transform:translateY(0); }
+
+  .login-footer { text-align:center; margin-top:24px; font-size:12px; color:var(--muted); }
+  .login-footer a { color:var(--wave); text-decoration:none; font-weight:600; }
+
+  .alert-msg {
+    padding:10px 14px; border-radius:8px; font-size:13px; font-weight:500;
+    margin-bottom:16px; display:none;
+  }
+  .alert-msg.error { background:#FEE2E2; color:#C53030; border:1px solid #FECACA; display:block; }
+
+  /* ── MAIN LAYOUT ────────────────────────────── */
+  #screen-app {
+    flex-direction:row;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width:260px; min-height:100vh; background:var(--navy);
+    display:flex; flex-direction:column; flex-shrink:0;
+    position: sticky; top:0; height:100vh; overflow-y:auto;
+  }
+  .sidebar-header {
+    padding:28px 24px 20px;
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .sidebar-logo { display:flex; align-items:center; gap:10px; }
+  .sidebar-logo .icon {
+    width:38px; height:38px; background:linear-gradient(135deg,var(--wave),var(--sky));
+    border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;
+  }
+  .sidebar-logo .txt .name { font-size:16px; font-weight:800; color:white; }
+  .sidebar-logo .txt .sub  { font-size:10px; color:rgba(255,255,255,.45); font-weight:500; letter-spacing:.06em; text-transform:uppercase; }
+
+  .user-badge {
+    margin:16px 24px 0; padding:12px 14px; background:rgba(255,255,255,.07);
+    border-radius:10px; display:flex; align-items:center; gap:10px;
+  }
+  .user-badge .avatar {
+    width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--gold),#f9c45b);
+    display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; color:var(--navy);
+    flex-shrink:0;
+  }
+  .user-badge .info .uname { font-size:13px; font-weight:700; color:white; }
+  .user-badge .info .urole { font-size:10px; color:rgba(255,255,255,.45); text-transform:uppercase; letter-spacing:.06em; }
+
+  .sidebar-nav { padding:20px 16px; flex:1; }
+  .nav-section { margin-bottom:8px; }
+  .nav-section-label { font-size:10px; font-weight:700; color:rgba(255,255,255,.3); letter-spacing:.1em; text-transform:uppercase; padding:0 8px 6px; }
+  .nav-item {
+    display:flex; align-items:center; gap:10px; padding:10px 12px;
+    border-radius:10px; cursor:pointer; color:rgba(255,255,255,.6);
+    font-size:13.5px; font-weight:500; transition:.15s; margin-bottom:2px;
+    border: none; background:transparent; width:100%; text-align:left; font-family:inherit;
+  }
+  .nav-item .ni { font-size:17px; }
+  .nav-item:hover { background:rgba(255,255,255,.08); color:white; }
+  .nav-item.active { background:rgba(91,184,245,.18); color:var(--sky); font-weight:700; }
+
+  .sidebar-footer {
+    padding:16px 24px 24px;
+    border-top:1px solid rgba(255,255,255,.08);
+  }
+  .btn-logout {
+    width:100%; padding:10px; background:rgba(217,79,79,.15); color:#ff8080;
+    border:1px solid rgba(217,79,79,.3); border-radius:8px; font-size:13px;
+    font-weight:600; cursor:pointer; transition:.2s; font-family:inherit;
+  }
+  .btn-logout:hover { background:rgba(217,79,79,.25); }
+
+  /* MAIN CONTENT */
+  .main { flex:1; overflow-y:auto; }
+  .topbar {
+    background:white; padding:20px 32px; display:flex; align-items:center; justify-content:space-between;
+    border-bottom:1px solid var(--border); position:sticky; top:0; z-index:10;
+  }
+  .topbar-title { font-size:18px; font-weight:800; color:var(--navy); }
+  .topbar-sub   { font-size:12px; color:var(--muted); font-weight:500; margin-top:2px; }
+  .topbar-right { display:flex; align-items:center; gap:12px; }
+  .topbar-date  { font-size:12px; color:var(--muted); font-family:'JetBrains Mono',monospace; }
+
+  .content { padding:32px; }
+
+  /* ── PAGES ──────────────────────────────────── */
+  .page { display:none; }
+  .page.active { display:block; }
+
+  /* ── STAT CARDS ─────────────────────────────── */
+  .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px; margin-bottom:32px; }
+  .stat-card {
+    background:white; border-radius:16px; padding:24px; border:1px solid var(--border);
+    display:flex; align-items:center; gap:16px; transition:.2s;
+  }
+  .stat-card:hover { box-shadow:0 4px 20px rgba(0,0,0,.06); transform:translateY(-2px); }
+  .stat-icon { width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
+  .stat-icon.blue   { background:linear-gradient(135deg,var(--wave),var(--sky)); }
+  .stat-icon.gold   { background:linear-gradient(135deg,var(--gold),#f9c45b); }
+  .stat-icon.green  { background:linear-gradient(135deg,#1A9E6C,#4ecb99); }
+  .stat-icon.navy   { background:linear-gradient(135deg,var(--navy),var(--ocean)); }
+  .stat-val  { font-size:28px; font-weight:800; color:var(--navy); font-family:'JetBrains Mono',monospace; }
+  .stat-lbl  { font-size:12px; color:var(--muted); font-weight:600; margin-top:2px; }
+  .stat-trend { font-size:11px; margin-top:4px; font-weight:600; }
+  .stat-trend.up { color:var(--success); }
+
+  /* ── SECTION CARD ───────────────────────────── */
+  .card {
+    background:white; border-radius:16px; border:1px solid var(--border);
+    margin-bottom:24px; overflow:hidden;
+  }
+  .card-header {
+    padding:20px 24px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .card-title { font-size:15px; font-weight:700; color:var(--navy); }
+  .card-body  { padding:24px; }
+
+  /* ── TABLE ──────────────────────────────────── */
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th { padding:10px 16px; background:var(--foam); color:var(--muted); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; text-align:left; border-bottom:1px solid var(--border); }
+  td { padding:13px 16px; border-bottom:1px solid #f0f4f8; color:var(--text); }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:#fafcff; }
+
+  .badge {
+    display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700;
+  }
+  .badge-blue   { background:#EBF5FF; color:#1B6FAD; }
+  .badge-green  { background:#E6FAF2; color:#137752; }
+  .badge-gold   { background:#FEF3E2; color:#B87A0A; }
+  .badge-red    { background:#FEE8E8; color:#B03030; }
+  .badge-navy   { background:#E8EEF6; color:#0D3B66; }
+
+  /* ── BTN ────────────────────────────────────── */
+  .btn {
+    padding:9px 18px; border-radius:9px; font-size:13px; font-weight:600; cursor:pointer;
+    border:none; font-family:inherit; transition:.2s; display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn-sm { padding:6px 14px; font-size:12px; }
+  .btn-blue   { background:var(--wave); color:white; }
+  .btn-blue:hover { background:var(--ocean); }
+  .btn-outline { background:white; border:1.5px solid var(--border); color:var(--text); }
+  .btn-outline:hover { border-color:var(--wave); color:var(--wave); }
+  .btn-green  { background:var(--success); color:white; }
+  .btn-red    { background:var(--danger); color:white; }
+  .btn-gold   { background:var(--gold); color:var(--navy); }
+
+  /* ── FORM ELEMENTS (inline) ─────────────────── */
+  input[type=text],input[type=number],input[type=email],input[type=password],select,textarea {
+    padding:9px 13px; border:1.5px solid var(--border); border-radius:9px;
+    font-size:13.5px; font-family:inherit; color:var(--text); transition:.2s;
+    background:white;
+  }
+  input:focus,select:focus,textarea:focus {
+    outline:none; border-color:var(--wave); box-shadow:0 0 0 3px rgba(27,122,191,.1);
+  }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  .form-row.col-3 { grid-template-columns:1fr 1fr 1fr; }
+  .form-field label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.05em; }
+  .form-field input, .form-field select, .form-field textarea { width:100%; }
+
+  /* ── INQUIRY RESULT ─────────────────────────── */
+  .inquiry-result {
+    background:linear-gradient(135deg,var(--ocean),var(--wave));
+    border-radius:16px; padding:28px; color:white; margin-top:20px; display:none;
+  }
+  .inquiry-result.show { display:block; }
+  .inquiry-result h3 { font-size:13px; opacity:.7; margin-bottom:6px; text-transform:uppercase; letter-spacing:.07em; }
+  .inquiry-result .amount { font-size:38px; font-weight:800; font-family:'JetBrains Mono',monospace; }
+  .inquiry-result .details { margin-top:16px; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .inquiry-result .detail-item .lbl { font-size:11px; opacity:.6; }
+  .inquiry-result .detail-item .val { font-size:14px; font-weight:700; }
+
+  /* ── CHART PLACEHOLDER ──────────────────────── */
+  .chart-area {
+    height:200px; background:var(--foam); border-radius:12px; display:flex; align-items:flex-end;
+    padding:20px 16px 16px; gap:10px;
+  }
+  .bar {
+    flex:1; background:linear-gradient(to top,var(--wave),var(--sky));
+    border-radius:6px 6px 0 0; transition:.5s; position:relative;
+  }
+  .bar::after {
+    content: attr(data-label); position:absolute; bottom:-20px; left:50%; transform:translateX(-50%);
+    font-size:10px; font-weight:600; color:var(--muted); white-space:nowrap;
+  }
+
+  /* ── ACTIVITY FEED ──────────────────────────── */
+  .activity-item {
+    display:flex; gap:12px; align-items:flex-start; padding:12px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .activity-item:last-child { border-bottom:none; }
+  .activity-dot { width:8px; height:8px; border-radius:50%; margin-top:5px; flex-shrink:0; }
+  .activity-dot.blue { background:var(--wave); }
+  .activity-dot.green { background:var(--success); }
+  .activity-dot.gold { background:var(--gold); }
+  .activity-text { font-size:13px; color:var(--text); flex:1; }
+  .activity-time { font-size:11px; color:var(--muted); font-family:'JetBrains Mono',monospace; }
+
+  /* ── MODAL ──────────────────────────────────── */
+  .modal-overlay {
+    display:none; position:fixed; inset:0; background:rgba(10,22,40,.5);
+    z-index:100; align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-overlay.open { display:flex; }
+  .modal {
+    background:white; border-radius:16px; width:100%; max-width:520px;
+    box-shadow:0 32px 80px rgba(0,0,0,.25); overflow:hidden;
+  }
+  .modal-header {
+    padding:20px 24px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .modal-title { font-size:15px; font-weight:700; color:var(--navy); }
+  .modal-close { background:none; border:none; font-size:20px; cursor:pointer; color:var(--muted); padding:4px; line-height:1; }
+  .modal-body { padding:24px; }
+  .modal-footer { padding:16px 24px; background:var(--foam); display:flex; gap:10px; justify-content:flex-end; border-top:1px solid var(--border); }
+
+  /* ── WELCOME BANNER ─────────────────────────── */
+  .welcome-banner {
+    background:linear-gradient(135deg,var(--navy) 0%,var(--ocean) 60%,#1558a0 100%);
+    border-radius:16px; padding:28px 32px; color:white; margin-bottom:28px;
+    display:flex; align-items:center; justify-content:space-between; overflow:hidden; position:relative;
+  }
+  .welcome-banner::after {
+    content:'⚓'; position:absolute; right:24px; bottom:-8px;
+    font-size:90px; opacity:.06; pointer-events:none;
+  }
+  .welcome-text h2 { font-size:22px; font-weight:800; }
+  .welcome-text p  { font-size:13px; opacity:.7; margin-top:4px; }
+
+  /* ── EMPTY STATE ────────────────────────────── */
+  .empty-state { text-align:center; padding:48px 20px; }
+  .empty-state .icon { font-size:48px; margin-bottom:12px; }
+  .empty-state h3 { font-size:15px; font-weight:700; color:var(--navy); }
+  .empty-state p  { font-size:13px; color:var(--muted); margin-top:4px; }
+
+  /* ── TOAST ──────────────────────────────────── */
+  #toast {
+    position:fixed; bottom:28px; right:28px; z-index:999;
+    background:var(--navy); color:white; padding:12px 20px; border-radius:12px;
+    font-size:13.5px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,.25);
+    transition:.3s; transform:translateY(20px); opacity:0; pointer-events:none;
+  }
+  #toast.show { transform:translateY(0); opacity:1; }
+
+  /* ── SEARCH ─────────────────────────────────── */
+  .search-bar { position:relative; }
+  .search-bar input { padding-left:36px; width:260px; }
+  .search-bar::before { content:'🔍'; position:absolute; left:11px; top:50%; transform:translateY(-50%); font-size:13px; }
+
+  /* ── TARIF TABLE HIGHLIGHT ──────────────────── */
+  .highlight-row td { background:#fffbe6 !important; }
+
+  /* ── RESPONSIVE ─────────────────────────────── */
+  @media(max-width:768px){
+    .sidebar { display:none; }
+    .form-row { grid-template-columns:1fr; }
+    .stats-grid { grid-template-columns:1fr 1fr; }
+    .content { padding:20px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ LOGIN ═══ -->
+<div id="screen-login" class="screen active">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="icon">⚓</div>
+      <div>
+        <div class="name">SITP</div>
+        <div class="sub">Sistem Informasi Tarif Pelayaran</div>
+      </div>
+    </div>
+    <p class="login-title">Politeknik Pelayaran Surabaya · 2025</p>
+
+    <div style="margin-bottom:20px;">
+      <div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:8px;">Masuk sebagai:</div>
+      <div class="role-tabs">
+        <button class="role-tab active" onclick="setRole('admin')">🛡️ Admin</button>
+        <button class="role-tab" onclick="setRole('pengguna')">👤 Pengguna Jasa</button>
+        <button class="role-tab" onclick="setRole('manajemen')">📊 Manajemen</button>
+      </div>
+    </div>
+
+    <div id="login-alert" class="alert-msg"></div>
+
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="login-user" placeholder="Masukkan username" value="admin">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="Masukkan password" value="admin123">
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Masuk ke Sistem</button>
+
+    <div class="login-footer">
+      Demo Akun — Admin: <strong>admin</strong>/<strong>admin123</strong> &nbsp;|&nbsp; Pengguna: <strong>user</strong>/<strong>user123</strong> &nbsp;|&nbsp; Manajemen: <strong>mgmt</strong>/<strong>mgmt123</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ APP ════ -->
+<div id="screen-app" class="screen">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="icon">⚓</div>
+        <div class="txt">
+          <div class="name">SITP</div>
+          <div class="sub">Tarif Pelayaran</div>
+        </div>
+      </div>
+      <div class="user-badge" style="margin-top:14px;">
+        <div class="avatar" id="sb-avatar">A</div>
+        <div class="info">
+          <div class="uname" id="sb-uname">Admin</div>
+          <div class="urole" id="sb-urole">Administrator</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="doLogout()">⏻ Keluar dari Sistem</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+        <div class="topbar-sub" id="topbar-sub">Selamat datang di Sistem Informasi Tarif Pelayaran</div>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-date" id="topbar-date"></span>
+        <span id="role-badge" class="badge badge-blue"></span>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ──────── DASHBOARD ──────── -->
+      <div id="page-dashboard" class="page">
+        <div class="welcome-banner">
+          <div class="welcome-text">
+            <h2 id="welcome-title">Selamat Datang, Admin!</h2>
+            <p>Kelola data tarif pelayaran secara efisien, transparan, dan akurat.</p>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="stats-grid"></div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;flex-wrap:wrap;">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📈 Permohonan Tarif per Bulan</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-area" id="chart-bars"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">🕐 Aktivitas Terbaru</span></div>
+            <div class="card-body" style="padding:16px 24px;">
+              <div class="activity-item">
+                <div class="activity-dot blue"></div>
+                <div class="activity-text">Tarif Sandar Kapal Barang diperbarui</div>
+                <div class="activity-time">08:42</div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot green"></div>
+                <div class="activity-text">Permintaan dari PT Pelindo IV diproses</div>
+                <div class="activity-time">09:15</div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot gold"></div>
+                <div class="activity-text">Laporan bulanan Juni diterbitkan</div>
+                <div class="activity-time">10:00</div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot blue"></div>
+                <div class="activity-text">Pengguna baru terdaftar: CV Maju Jaya</div>
+                <div class="activity-time">11:30</div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot green"></div>
+                <div class="activity-text">Inquiry tarif kapal tanker dikonfirmasi</div>
+                <div class="activity-time">13:05</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ──────── INQUIRY TARIF ──────── -->
+      <div id="page-inquiry" class="page">
+        <div class="card">
+          <div class="card-header"><span class="card-title">🔍 Pencarian Tarif Pelayaran</span></div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-field">
+                <label>Jenis Jasa</label>
+                <select id="iq-jenis">
+                  <option value="">-- Pilih Jenis --</option>
+                  <option>Jasa Sandar Kapal</option>
+                  <option>Jasa Tambat</option>
+                  <option>Jasa Pelayanan Kapal</option>
+                  <option>Jasa Bongkar Muat</option>
+                  <option>Jasa Penumpang</option>
+                  <option>Jasa Penundaan Kapal</option>
+                  <option>Jasa Pandu</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Jenis Kapal</label>
+                <select id="iq-kapal">
+                  <option value="">-- Pilih Kapal --</option>
+                  <option>Kapal Barang Umum</option>
+                  <option>Kapal Kontainer</option>
+                  <option>Kapal Tanker</option>
+                  <option>Kapal Penumpang</option>
+                  <option>Kapal Ro-Ro</option>
+                  <option>Kapal Curah Kering</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row col-3">
+              <div class="form-field">
+                <label>GT Kapal (Gross Tonnage)</label>
+                <input type="number" id="iq-gt" placeholder="misal: 5000">
+              </div>
+              <div class="form-field">
+                <label>Durasi (Hari / Jam)</label>
+                <input type="number" id="iq-durasi" placeholder="misal: 3">
+              </div>
+              <div class="form-field">
+                <label>Pelabuhan</label>
+                <select id="iq-pelabuhan">
+                  <option value="">-- Pilih --</option>
+                  <option>Tanjung Perak – Surabaya</option>
+                  <option>Tanjung Priok – Jakarta</option>
+                  <option>Belawan – Medan</option>
+                  <option>Makassar</option>
+                  <option>Balikpapan</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-blue" onclick="hitungTarif()">🔍 Hitung Estimasi Tarif</button>
+
+            <div id="inquiry-result" class="inquiry-result">
+              <h3>Estimasi Tarif</h3>
+              <div class="amount" id="iq-amount">Rp 0</div>
+              <div class="details">
+                <div class="detail-item"><div class="lbl">Jenis Jasa</div><div class="val" id="iq-r1">—</div></div>
+                <div class="detail-item"><div class="lbl">Jenis Kapal</div><div class="val" id="iq-r2">—</div></div>
+                <div class="detail-item"><div class="lbl">GT Kapal</div><div class="val" id="iq-r3">—</div></div>
+                <div class="detail-item"><div class="lbl">Durasi</div><div class="val" id="iq-r4">—</div></div>
+                <div class="detail-item"><div class="lbl">Pelabuhan</div><div class="val" id="iq-r5">—</div></div>
+                <div class="detail-item"><div class="lbl">Tanggal Kalkulasi</div><div class="val" id="iq-r6">—</div></div>
+              </div>
+              <div style="margin-top:16px;font-size:11px;opacity:.6;">⚠️ Estimasi berdasarkan tarif referensi. Konfirmasi resmi melalui petugas pelabuhan.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">📋 Riwayat Permohonan Saya</span></div>
+          <div class="card-body" style="padding:0;">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>No</th><th>Tanggal</th><th>Jenis Jasa</th><th>Kapal</th><th>GT</th><th>Estimasi Tarif</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>1</td><td>10 Jun 2025</td><td>Jasa Sandar Kapal</td><td>Kapal Barang Umum</td><td>4.500</td><td>Rp 4.050.000</td><td><span class="badge badge-green">Dikonfirmasi</span></td></tr>
+                  <tr><td>2</td><td>05 Jun 2025</td><td>Jasa Bongkar Muat</td><td>Kapal Kontainer</td><td>8.200</td><td>Rp 12.300.000</td><td><span class="badge badge-green">Dikonfirmasi</span></td></tr>
+                  <tr><td>3</td><td>01 Jun 2025</td><td>Jasa Pandu</td><td>Kapal Tanker</td><td>15.000</td><td>Rp 22.500.000</td><td><span class="badge badge-gold">Proses</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ──────── DATA TARIF ──────── -->
+      <div id="page-tarif" class="page">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📄 Master Data Tarif</span>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <div class="search-bar"><input type="text" placeholder="Cari tarif..." oninput="filterTarif(this.value)"></div>
+              <button class="btn btn-blue" onclick="openModalTarifBaru()" id="btn-tambah-tarif">+ Tambah Tarif</button>
+            </div>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <div class="table-wrap">
+              <table id="tarif-table">
+                <thead>
+                  <tr><th>Kode</th><th>Jenis Jasa</th><th>Golongan Kapal</th><th>Satuan</th><th>Tarif (Rp)</th><th>Berlaku Sejak</th><th>Status</th><th>Aksi</th></tr>
+                </thead>
+                <tbody id="tarif-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ──────── PERMOHONAN ──────── -->
+      <div id="page-permohonan" class="page">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📝 Manajemen Permohonan</span>
+            <div style="display:flex;gap:8px;">
+              <select style="font-size:12px;padding:6px 12px;" onchange="filterPermohonan(this.value)">
+                <option value="">Semua Status</option>
+                <option value="Proses">Proses</option>
+                <option value="Dikonfirmasi">Dikonfirmasi</option>
+                <option value="Ditolak">Ditolak</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>No</th><th>Tanggal</th><th>Pemohon</th><th>Jenis Jasa</th><th>Kapal</th><th>Nilai Tarif</th><th>Status</th><th>Aksi</th></tr>
+                </thead>
+                <tbody id="permohonan-tbody">
+                  <tr><td>001</td><td>12 Jun 2025</td><td>PT Pelindo IV</td><td>Jasa Tambat</td><td>Kapal Kontainer</td><td>Rp 8.750.000</td><td><span class="badge badge-gold">Proses</span></td><td><button class="btn btn-sm btn-blue" onclick="konfirmasiPermoh(this)">✓ Konfirmasi</button></td></tr>
+                  <tr><td>002</td><td>11 Jun 2025</td><td>CV Maju Jaya</td><td>Jasa Pandu</td><td>Kapal Tanker</td><td>Rp 22.500.000</td><td><span class="badge badge-gold">Proses</span></td><td><button class="btn btn-sm btn-blue" onclick="konfirmasiPermoh(this)">✓ Konfirmasi</button></td></tr>
+                  <tr><td>003</td><td>10 Jun 2025</td><td>PT Samudera Indonesia</td><td>Jasa Sandar</td><td>Kapal Barang</td><td>Rp 4.050.000</td><td><span class="badge badge-green">Dikonfirmasi</span></td><td><button class="btn btn-sm btn-outline" onclick="showToast('Data sudah dikonfirmasi')">Detail</button></td></tr>
+                  <tr><td>004</td><td>08 Jun 2025</td><td>PT Meratus Line</td><td>Jasa Bongkar Muat</td><td>Kapal Ro-Ro</td><td>Rp 15.200.000</td><td><span class="badge badge-green">Dikonfirmasi</span></td><td><button class="btn btn-sm btn-outline" onclick="showToast('Data sudah dikonfirmasi')">Detail</button></td></tr>
+                  <tr><td>005</td><td>05 Jun 2025</td><td>PT SPIL</td><td>Jasa Penundaan</td><td>Kapal Curah</td><td>Rp 6.800.000</td><td><span class="badge badge-red">Ditolak</span></td><td><button class="btn btn-sm btn-outline" onclick="showToast('Permohonan ditolak – dokumen tidak lengkap')">Detail</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ──────── LAPORAN ──────── -->
+      <div id="page-laporan" class="page">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue">💰</div>
+            <div><div class="stat-val">482</div><div class="stat-lbl">Total Transaksi Bulan Ini</div><div class="stat-trend up">↑ 12% dari bulan lalu</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon gold">📦</div>
+            <div><div class="stat-val">34</div><div class="stat-lbl">Jenis Tarif Aktif</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">✅</div>
+            <div><div class="stat-val">98.2%</div><div class="stat-lbl">Akurasi Data</div><div class="stat-trend up">↑ stabil</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon navy">⏱️</div>
+            <div><div class="stat-val">2.4j</div><div class="stat-lbl">Rata-rata Waktu Proses</div></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+          <div class="card">
+            <div class="card-header"><span class="card-title">📊 Distribusi Jenis Jasa</span></div>
+            <div class="card-body">
+              <table style="font-size:13px;">
+                <thead><tr><th>Jenis Jasa</th><th>Jumlah</th><th>Persentase</th></tr></thead>
+                <tbody>
+                  <tr><td>Jasa Sandar Kapal</td><td>128</td><td><span class="badge badge-blue">26.6%</span></td></tr>
+                  <tr><td>Jasa Bongkar Muat</td><td>105</td><td><span class="badge badge-green">21.8%</span></td></tr>
+                  <tr><td>Jasa Pandu</td><td>89</td><td><span class="badge badge-navy">18.5%</span></td></tr>
+                  <tr><td>Jasa Tambat</td><td>74</td><td><span class="badge badge-gold">15.4%</span></td></tr>
+                  <tr><td>Lainnya</td><td>86</td><td><span class="badge badge-red">17.7%</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">📅 Rekap Bulanan 2025</span></div>
+            <div class="card-body">
+              <table style="font-size:13px;">
+                <thead><tr><th>Bulan</th><th>Permohonan</th><th>Nilai Total</th></tr></thead>
+                <tbody>
+                  <tr><td>Januari</td><td>67</td><td>Rp 248.500.000</td></tr>
+                  <tr><td>Februari</td><td>72</td><td>Rp 271.000.000</td></tr>
+                  <tr><td>Maret</td><td>80</td><td>Rp 305.000.000</td></tr>
+                  <tr><td>April</td><td>85</td><td>Rp 318.500.000</td></tr>
+                  <tr><td>Mei</td><td>91</td><td>Rp 340.000.000</td></tr>
+                  <tr class="highlight-row"><td><strong>Juni (berjalan)</strong></td><td><strong>87</strong></td><td><strong>Rp 312.000.000</strong></td></tr>
+                </tbody>
+              </table>
+              <div style="margin-top:16px;">
+                <button class="btn btn-outline btn-sm" onclick="showToast('Laporan PDF diekspor!')">📥 Ekspor PDF</button>
+                <button class="btn btn-outline btn-sm" style="margin-left:8px;" onclick="showToast('Laporan Excel diekspor!')">📊 Ekspor Excel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ──────── PENGGUNA (Admin only) ──────── -->
+      <div id="page-users" class="page">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">👥 Manajemen Pengguna</span>
+            <button class="btn btn-blue" onclick="showToast('Fitur tambah pengguna aktif')">+ Tambah Pengguna</button>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>No</th><th>Nama</th><th>Username</th><th>Email</th><th>Peran</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>Damar Wicaksono</td><td>admin</td><td>damar@pelayaran.id</td><td><span class="badge badge-red">Admin</span></td><td><span class="badge badge-green">Aktif</span></td><td><button class="btn btn-sm btn-outline" onclick="showToast('Edit pengguna')">Edit</button></td></tr>
+                  <tr><td>2</td><td>Budi Santoso</td><td>user</td><td>budi@ptmeratus.id</td><td><span class="badge badge-blue">Pengguna Jasa</span></td><td><span class="badge badge-green">Aktif</span></td><td><button class="btn btn-sm btn-outline" onclick="showToast('Edit pengguna')">Edit</button></td></tr>
+                  <tr><td>3</td><td>Ir. Wahyu Prasetyo</td><td>mgmt</td><td>wahyu@pelabuhan.id</td><td><span class="badge badge-gold">Manajemen</span></td><td><span class="badge badge-green">Aktif</span></td><td><button class="btn btn-sm btn-outline" onclick="showToast('Edit pengguna')">Edit</button></td></tr>
+                  <tr><td>4</td><td>PT Samudera Indonesia</td><td>samind01</td><td>ops@samudera.id</td><td><span class="badge badge-blue">Pengguna Jasa</span></td><td><span class="badge badge-green">Aktif</span></td><td><button class="btn btn-sm btn-outline" onclick="showToast('Edit pengguna')">Edit</button></td></tr>
+                  <tr><td>5</td><td>CV Maju Jaya</td><td>majujaya</td><td>info@majujaya.co.id</td><td><span class="badge badge-blue">Pengguna Jasa</span></td><td><span class="badge badge-gold">Nonaktif</span></td><td><button class="btn btn-sm btn-outline" onclick="showToast('Edit pengguna')">Edit</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /screen-app -->
+
+<!-- ═══════════ MODAL TAMBAH TARIF ═══════════ -->
+<div id="modal-tarif" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Tambah Data Tarif Baru</span>
+      <button class="modal-close" onclick="closeModal('modal-tarif')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-field"><label>Kode Tarif</label><input type="text" id="m-kode" placeholder="TAR-XXX"></div>
+        <div class="form-field"><label>Jenis Jasa</label>
+          <select id="m-jenis">
+            <option>Jasa Sandar Kapal</option><option>Jasa Tambat</option>
+            <option>Jasa Pelayanan Kapal</option><option>Jasa Bongkar Muat</option>
+            <option>Jasa Penumpang</option><option>Jasa Pandu</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Golongan Kapal</label>
+          <select id="m-kapal">
+            <option>Kapal Barang Umum</option><option>Kapal Kontainer</option>
+            <option>Kapal Tanker</option><option>Kapal Penumpang</option>
+            <option>Kapal Ro-Ro</option><option>Kapal Curah Kering</option>
+          </select>
+        </div>
+        <div class="form-field"><label>Satuan</label>
+          <select id="m-satuan">
+            <option>Per GT/Hari</option><option>Per GT/Jam</option>
+            <option>Per Kunjungan</option><option>Per TEU</option>
+            <option>Per Penumpang</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Tarif (Rp)</label><input type="number" id="m-tarif" placeholder="0"></div>
+        <div class="form-field"><label>Berlaku Sejak</label><input type="text" id="m-berlaku" placeholder="Jan 2025"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-tarif')">Batal</button>
+      <button class="btn btn-blue" onclick="saveTarif()">💾 Simpan Tarif</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TOAST ═══════════ -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════════
+const USERS = {
+  admin:  { pass:'admin123', role:'admin',    name:'Damar Wicaksono', label:'Administrator' },
+  user:   { pass:'user123',  role:'pengguna', name:'Budi Santoso',    label:'Pengguna Jasa' },
+  mgmt:   { pass:'mgmt123',  role:'manajemen',name:'Ir. Wahyu Prasetyo',label:'Manajemen' },
+};
+
+let currentRole = 'admin';
+let currentUser = null;
+
+const TARIF_DATA = [
+  { kode:'TAR-001', jenis:'Jasa Sandar Kapal',    kapal:'Kapal Barang Umum', satuan:'Per GT/Hari',    tarif:900,    berlaku:'Jan 2025', status:'Aktif' },
+  { kode:'TAR-002', jenis:'Jasa Sandar Kapal',    kapal:'Kapal Kontainer',   satuan:'Per GT/Hari',    tarif:1100,   berlaku:'Jan 2025', status:'Aktif' },
+  { kode:'TAR-003', jenis:'Jasa Tambat',          kapal:'Kapal Barang Umum', satuan:'Per GT/Hari',    tarif:700,    berlaku:'Jan 2025', status:'Aktif' },
+  { kode:'TAR-004', jenis:'Jasa Pandu',           kapal:'Kapal Tanker',      satuan:'Per GT/Kunjungan',tarif:1500,  berlaku:'Mar 2025', status:'Aktif' },
+  { kode:'TAR-005', jenis:'Jasa Bongkar Muat',    kapal:'Kapal Kontainer',   satuan:'Per TEU',        tarif:185000, berlaku:'Jan 2025', status:'Aktif' },
+  { kode:'TAR-006', jenis:'Jasa Penumpang',       kapal:'Kapal Penumpang',   satuan:'Per Penumpang',  tarif:12000,  berlaku:'Jan 2025', status:'Aktif' },
+  { kode:'TAR-007', jenis:'Jasa Penundaan Kapal', kapal:'Kapal Curah Kering',satuan:'Per GT/Jam',     tarif:400,    berlaku:'Apr 2025', status:'Aktif' },
+  { kode:'TAR-008', jenis:'Jasa Pelayanan Kapal', kapal:'Kapal Ro-Ro',       satuan:'Per Kunjungan',  tarif:2500000,berlaku:'Jan 2025', status:'Nonaktif' },
+];
+
+// ═══════════════════════════════════════════════════════
+//  NAV CONFIG per ROLE
+// ═══════════════════════════════════════════════════════
+const NAV_CONFIG = {
+  admin: [
+    { section:'Utama', items:[
+      { id:'dashboard',  icon:'🏠', label:'Dashboard' },
+      { id:'inquiry',    icon:'🔍', label:'Inquiry Tarif' },
+    ]},
+    { section:'Pengelolaan', items:[
+      { id:'tarif',      icon:'📄', label:'Data Tarif' },
+      { id:'permohonan', icon:'📝', label:'Permohonan' },
+      { id:'users',      icon:'👥', label:'Pengguna' },
+    ]},
+    { section:'Analitik', items:[
+      { id:'laporan',    icon:'📊', label:'Laporan' },
+    ]},
+  ],
+  pengguna: [
+    { section:'Layanan', items:[
+      { id:'dashboard',  icon:'🏠', label:'Dashboard' },
+      { id:'inquiry',    icon:'🔍', label:'Inquiry Tarif' },
+      { id:'permohonan', icon:'📝', label:'Permohonan Saya' },
+    ]},
+  ],
+  manajemen: [
+    { section:'Monitoring', items:[
+      { id:'dashboard',  icon:'🏠', label:'Dashboard' },
+      { id:'tarif',      icon:'📄', label:'Data Tarif' },
+      { id:'laporan',    icon:'📊', label:'Laporan & Analitik' },
+    ]},
+  ],
+};
+
+const STATS_CONFIG = {
+  admin: [
+    { icon:'📋', cls:'blue',  val:'128',  lbl:'Total Permohonan Bulan Ini', trend:'↑ 8%' },
+    { icon:'✅', cls:'green', val:'112',  lbl:'Permohonan Dikonfirmasi', trend:'' },
+    { icon:'⏳', cls:'gold',  val:'11',   lbl:'Permohonan Diproses', trend:'' },
+    { icon:'📄', cls:'navy',  val:'34',   lbl:'Jenis Tarif Aktif', trend:'' },
+  ],
+  pengguna: [
+    { icon:'📋', cls:'blue',  val:'5',    lbl:'Permohonan Saya', trend:'' },
+    { icon:'✅', cls:'green', val:'4',    lbl:'Dikonfirmasi', trend:'' },
+    { icon:'💰', cls:'gold',  val:'Rp 38.8J', lbl:'Total Nilai Layanan', trend:'' },
+    { icon:'⏱️', cls:'navy',  val:'1',    lbl:'Sedang Diproses', trend:'' },
+  ],
+  manajemen: [
+    { icon:'📈', cls:'blue',  val:'482',  lbl:'Total Transaksi 2025', trend:'↑ 12%' },
+    { icon:'💵', cls:'gold',  val:'1.79M', lbl:'Nilai Tarif (Rp)', trend:'↑ 9%' },
+    { icon:'🏅', cls:'green', val:'98.2%', lbl:'Tingkat Akurasi', trend:'' },
+    { icon:'⚡', cls:'navy',  val:'2.4j',  lbl:'Rata-rata Proses', trend:'↓ efisiensi' },
+  ],
+};
+
+// ═══════════════════════════════════════════════════════
+//  LOGIN
+// ═══════════════════════════════════════════════════════
+function setRole(r){
+  currentRole = r;
+  document.querySelectorAll('.role-tab').forEach((t,i)=>{
+    t.classList.toggle('active', ['admin','pengguna','manajemen'][i]===r);
+  });
+  const defaults = { admin:['admin','admin123'], pengguna:['user','user123'], manajemen:['mgmt','mgmt123'] };
+  document.getElementById('login-user').value = defaults[r][0];
+  document.getElementById('login-pass').value = defaults[r][1];
+}
+
+function doLogin(){
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const al = document.getElementById('login-alert');
+  const info = USERS[u];
+  if(!info || info.pass!==p || info.role!==currentRole){
+    al.textContent='Username, password, atau peran tidak sesuai. Coba lagi.';
+    al.className='alert-msg error'; return;
+  }
+  al.className='alert-msg'; currentUser=info;
+  initApp(); showScreen('screen-app');
+}
+
+function doLogout(){
+  currentUser=null; showScreen('screen-login');
+}
+
+// ═══════════════════════════════════════════════════════
+//  APP INIT
+// ═══════════════════════════════════════════════════════
+function initApp(){
+  const u = currentUser;
+  document.getElementById('sb-uname').textContent = u.name;
+  document.getElementById('sb-urole').textContent = u.label;
+  document.getElementById('sb-avatar').textContent = u.name[0];
+  document.getElementById('welcome-title').textContent = `Selamat Datang, ${u.name.split(' ')[0]}!`;
+  document.getElementById('role-badge').textContent = u.label;
+  document.getElementById('role-badge').className = 'badge ' + {admin:'badge-red',pengguna:'badge-blue',manajemen:'badge-gold'}[u.role];
+
+  // Update topbar date
+  const now = new Date();
+  document.getElementById('topbar-date').textContent = now.toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  // Build sidebar nav
+  const nav = document.getElementById('sidebar-nav');
+  nav.innerHTML='';
+  NAV_CONFIG[u.role].forEach(sec=>{
+    const sd = document.createElement('div'); sd.className='nav-section';
+    sd.innerHTML=`<div class="nav-section-label">${sec.section}</div>`;
+    sec.items.forEach(it=>{
+      const btn=document.createElement('button');
+      btn.className='nav-item'; btn.dataset.page=it.id;
+      btn.innerHTML=`<span class="ni">${it.icon}</span>${it.label}`;
+      btn.onclick=()=>showPage(it.id);
+      sd.appendChild(btn);
+    });
+    nav.appendChild(sd);
+  });
+
+  // Stats
+  const sg=document.getElementById('stats-grid'); sg.innerHTML='';
+  STATS_CONFIG[u.role].forEach(s=>{
+    sg.innerHTML+=`<div class="stat-card"><div class="stat-icon ${s.cls}">${s.icon}</div><div><div class="stat-val">${s.val}</div><div class="stat-lbl">${s.lbl}</div>${s.trend?`<div class="stat-trend up">${s.trend}</div>`:''}</div></div>`;
+  });
+
+  // Chart bars
+  const bars=[65,72,80,85,91,87]; const months=['Jan','Feb','Mar','Apr','Mei','Jun'];
+  const cb=document.getElementById('chart-bars'); cb.innerHTML='';
+  const mx=Math.max(...bars);
+  bars.forEach((v,i)=>{
+    const b=document.createElement('div');
+    b.className='bar'; b.style.height=(v/mx*100)+'%'; b.dataset.label=months[i];
+    cb.appendChild(b);
+  });
+
+  // Tarif table (show edit btn only for admin)
+  renderTarif();
+  if(u.role!=='admin'){
+    document.getElementById('btn-tambah-tarif')&&(document.getElementById('btn-tambah-tarif').style.display='none');
+  }
+
+  showPage('dashboard');
+}
+
+// ═══════════════════════════════════════════════════════
+//  PAGE ROUTING
+// ═══════════════════════════════════════════════════════
+function showPage(pid){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.classList.toggle('active', n.dataset.page===pid);
+  });
+  const pg=document.getElementById('page-'+pid);
+  if(pg) pg.classList.add('active');
+
+  const titles={dashboard:'Dashboard',inquiry:'Inquiry Tarif',tarif:'Data Tarif',permohonan:'Permohonan',laporan:'Laporan',users:'Manajemen Pengguna'};
+  document.getElementById('topbar-title').textContent=titles[pid]||pid;
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════
+//  TARIF TABLE
+// ═══════════════════════════════════════════════════════
+function renderTarif(filter=''){
+  const tbody=document.getElementById('tarif-tbody'); tbody.innerHTML='';
+  const isAdmin=currentUser&&currentUser.role==='admin';
+  TARIF_DATA.filter(t=> !filter || t.jenis.toLowerCase().includes(filter.toLowerCase()) || t.kode.toLowerCase().includes(filter.toLowerCase()))
+    .forEach(t=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`
+        <td><code style="font-family:'JetBrains Mono',monospace;font-size:12px;background:#f0f4f8;padding:2px 7px;border-radius:5px;">${t.kode}</code></td>
+        <td>${t.jenis}</td><td>${t.kapal}</td><td>${t.satuan}</td>
+        <td><strong>Rp ${t.tarif.toLocaleString('id-ID')}</strong></td>
+        <td>${t.berlaku}</td>
+        <td><span class="badge ${t.status==='Aktif'?'badge-green':'badge-red'}">${t.status}</span></td>
+        <td>${isAdmin?`<button class="btn btn-sm btn-outline" onclick="showToast('Edit tarif '+this.dataset.k)" data-k="${t.kode}">✏️ Edit</button>`:'<button class="btn btn-sm btn-outline" onclick="showToast(\'Lihat detail tarif\')">Detail</button>'}</td>`;
+      tbody.appendChild(tr);
+    });
+}
+
+function filterTarif(v){ renderTarif(v); }
+
+function openModalTarifBaru(){
+  document.getElementById('modal-tarif').classList.add('open');
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function saveTarif(){
+  const kode=document.getElementById('m-kode').value.trim();
+  if(!kode){ showToast('Kode tarif wajib diisi!'); return; }
+  TARIF_DATA.push({
+    kode, jenis:document.getElementById('m-jenis').value,
+    kapal:document.getElementById('m-kapal').value,
+    satuan:document.getElementById('m-satuan').value,
+    tarif:parseInt(document.getElementById('m-tarif').value)||0,
+    berlaku:document.getElementById('m-berlaku').value,
+    status:'Aktif'
+  });
+  renderTarif(); closeModal('modal-tarif'); showToast('✅ Tarif baru berhasil disimpan!');
+}
+
+// ═══════════════════════════════════════════════════════
+//  INQUIRY
+// ═══════════════════════════════════════════════════════
+function hitungTarif(){
+  const jenis=document.getElementById('iq-jenis').value;
+  const kapal=document.getElementById('iq-kapal').value;
+  const gt=parseInt(document.getElementById('iq-gt').value)||0;
+  const dur=parseInt(document.getElementById('iq-durasi').value)||1;
+  const pelabuhan=document.getElementById('iq-pelabuhan').value;
+  if(!jenis||!kapal||!gt||!pelabuhan){ showToast('Lengkapi semua field terlebih dahulu'); return; }
+
+  const BASE={
+    'Jasa Sandar Kapal':900,'Jasa Tambat':700,'Jasa Pelayanan Kapal':850,
+    'Jasa Bongkar Muat':1200,'Jasa Penumpang':500,'Jasa Penundaan Kapal':400,'Jasa Pandu':1500
+  };
+  const MULT={'Kapal Tanker':1.5,'Kapal Kontainer':1.2,'Kapal Penumpang':1.1,'Kapal Ro-Ro':1.0,'Kapal Barang Umum':1.0,'Kapal Curah Kering':0.9};
+  const base=BASE[jenis]||900; const mult=MULT[kapal]||1.0;
+  const total=Math.round(base*gt*dur*mult);
+
+  const res=document.getElementById('inquiry-result');
+  document.getElementById('iq-amount').textContent='Rp '+total.toLocaleString('id-ID');
+  document.getElementById('iq-r1').textContent=jenis;
+  document.getElementById('iq-r2').textContent=kapal;
+  document.getElementById('iq-r3').textContent=gt.toLocaleString('id-ID')+' GT';
+  document.getElementById('iq-r4').textContent=dur+' Hari';
+  document.getElementById('iq-r5').textContent=pelabuhan;
+  document.getElementById('iq-r6').textContent=new Date().toLocaleDateString('id-ID');
+  res.classList.add('show');
+}
+
+// ═══════════════════════════════════════════════════════
+//  MISC
+// ═══════════════════════════════════════════════════════
+function konfirmasiPermoh(btn){
+  const td=btn.closest('tr').querySelectorAll('td');
+  td[6].innerHTML='<span class="badge badge-green">Dikonfirmasi</span>';
+  btn.outerHTML='<button class="btn btn-sm btn-outline" onclick="showToast(\'Data sudah dikonfirmasi\')">Detail</button>';
+  showToast('✅ Permohonan berhasil dikonfirmasi!');
+}
+
+function filterPermohonan(status){
+  document.querySelectorAll('#permohonan-tbody tr').forEach(tr=>{
+    const s=tr.querySelector('.badge')?.textContent||'';
+    tr.style.display=!status||s===status?'':'none';
+  });
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// close modal on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
